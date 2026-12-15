@@ -1,0 +1,87 @@
+---
+config:
+  theme: mc
+---
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryBorderColor":"#2b6e46","primaryTextColor":"#17201a","lineColor":"#46554a","secondaryColor":"#eef3ec","tertiaryColor":"#ffffff","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px","actorBkg":"#eef3ec","actorBorder":"#2b6e46","actorTextColor":"#17201a","actorLineColor":"#46554a","signalColor":"#46554a","signalTextColor":"#17201a","labelBoxBkgColor":"#eef3ec","labelBoxBorderColor":"#2b6e46","labelTextColor":"#17201a","loopTextColor":"#17201a","noteBkgColor":"#eef3ec","noteBorderColor":"#2b6e46","noteTextColor":"#17201a","activationBkgColor":"#dcebe1","activationBorderColor":"#2b6e46","sequenceNumberColor":"#ffffff"}}}%%
+sequenceDiagram
+  autonumber
+
+  %% Use Case: Order Meal (includes Payment, extended by Deliver Order)
+
+  actor U as Registered User
+  participant AI as AIModel
+  participant MO as MealOrder
+  participant P as Payment
+  participant PG as Payment Gateway
+  participant C as Chef
+  participant D as Delivery
+  participant DP as Delivery Partner
+  participant N as Notification
+
+  U->>AI: open meal suggestions for approved Plan
+  AI-->>U: suggestMealsToBuy(plan) returns List of Meal
+  U->>U: select meals, enter delivery address
+  U->>MO: orderMeal(meals)
+  activate MO
+  MO->>MO: placeOrder(), compute totalPrice, status = PENDING_PAYMENT
+  MO->>P: create Payment(amount = totalPrice)
+  activate P
+  P->>P: validate()
+
+  alt payment data invalid
+    P-->>MO: false
+    MO->>MO: status = CANCELLED
+    MO->>N: send("Payment data invalid")
+    N-->>U: notification
+  else payment data valid
+    P->>PG: process(amount, method)
+    alt payment declined
+      PG-->>P: declined
+      P-->>MO: false (status = FAILED)
+      MO->>MO: status = CANCELLED
+      MO->>N: send("Payment failed")
+      N-->>U: notification
+    else payment approved
+      PG-->>P: approved
+      P-->>MO: true (status = COMPLETED)
+      deactivate P
+      MO->>MO: status = PAID
+      MO->>N: send("Order confirmed")
+      N-->>U: notification
+      MO->>C: acceptOrder(order)
+      activate C
+      alt no chef available or chef rejects
+        C-->>MO: false
+        MO->>P: refund()
+        MO->>MO: status = CANCELLED
+        MO->>N: send("Order cancelled, refund issued")
+        N-->>U: notification
+      else chef accepts
+        C-->>MO: true
+        MO->>MO: status = ACCEPTED
+        C->>C: cookMeal(order)
+        C-->>MO: meal ready
+        deactivate C
+        MO->>MO: status = READY_FOR_DELIVERY
+        MO->>D: create Delivery(address, status = PENDING)
+        activate D
+        D->>DP: dispatch()
+        DP-->>D: picked up
+        D->>D: status = OUT_FOR_DELIVERY
+        MO->>MO: status = OUT_FOR_DELIVERY
+        D->>N: send("Order on its way")
+        N-->>U: notification
+        U->>D: trackDelivery()
+        D-->>U: status and estimatedArrival
+        DP->>D: confirmDelivery()
+        D->>D: status = DELIVERED
+        deactivate D
+        D->>MO: delivered
+        MO->>MO: status = DELIVERED
+        MO->>N: send("Order delivered")
+        N-->>U: notification
+      end
+    end
+  end
+  deactivate MO
+  Note over U,N: Optional gamification hook: points and streakDays updated after delivery

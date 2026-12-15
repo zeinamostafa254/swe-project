@@ -1,0 +1,105 @@
+---
+config:
+  theme: mc
+---
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryBorderColor":"#2b6e46","primaryTextColor":"#17201a","lineColor":"#46554a","secondaryColor":"#eef3ec","tertiaryColor":"#ffffff","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"},"class":{"hideEmptyMembersBox":true}}}%%
+classDiagram
+  direction LR
+
+  %% Object diagram: snapshot of Use Case "Order Meal" (order out for delivery)
+
+  class sara["sara : User"] {
+    accountId = U-001
+    name = Sara
+    points = 1500
+    level = 3
+    streakDays = 30
+    mealOption = BUY
+  }
+  class nut1["nut1 : Nutritionist"] {
+    name = Dr. Hana
+    licenseNumber = NUT-4421
+  }
+  class chef1["chef1 : Chef"] {
+    name = Karim
+    isAvailable = true
+  }
+  class ai1["ai1 : AIModel"] {
+    modelVersion = v2.1
+  }
+  class plan1["plan1 : Plan"] {
+    planId = PLN-310
+    type = MEAL
+    dailyCalories = 1800
+    isApproved = true
+  }
+  class meal1["meal1 : Meal"] {
+    mealId = M-12
+    name = Grilled Chicken Bowl
+    calories = 450
+    price = 85.00
+  }
+  class meal2["meal2 : Meal"] {
+    mealId = M-27
+    name = Lentil Soup
+    calories = 320
+    price = 60.00
+  }
+  class order1["order1 : MealOrder"] {
+    orderId = ORD-1001
+    orderDate = 2026-12-02
+    totalPrice = 145.00
+    status = OUT_FOR_DELIVERY
+  }
+  class pay1["pay1 : Payment"] {
+    paymentId = PAY-5001
+    amount = 145.00
+    method = CARD
+    status = COMPLETED
+  }
+  class sub1["sub1 : Subscription"] {
+    subscriptionId = SUB-77
+    type = DIET
+    isActive = true
+    endDate = 2027-01-15
+  }
+  class del1["del1 : Delivery"] {
+    deliveryId = DEL-2001
+    address = 12 Nile St, Cairo
+    status = OUT_FOR_DELIVERY
+    estimatedArrival = 2026-12-02 14h00
+  }
+  class note1["note1 : Notification"] {
+    notificationId = N-900
+    type = ORDER_UPDATE
+    message = Your order is on its way
+    isRead = false
+  }
+
+  sara --> order1 : places
+  sara --> sub1 : has
+  sara --> plan1 : follows
+  sara --> pay1 : makes
+  sara --> note1 : receives
+  ai1 --> plan1 : generates
+  nut1 --> plan1 : validates
+  plan1 --> meal1 : includes
+  plan1 --> meal2 : includes
+  order1 --> meal1 : contains
+  order1 --> meal2 : contains
+  chef1 --> order1 : cooks
+  order1 --> pay1 : paid by
+  order1 --> del1 : delivered via
+  del1 --> sara : delivered to
+
+  classDef people fill:#eef3ec,stroke:#2b6e46,color:#17201a,stroke-width:1.5px
+  classDef health fill:#e8f1f5,stroke:#2b6e46,color:#17201a
+  classDef commerce fill:#fdf3e3,stroke:#2b6e46,color:#17201a
+  classDef fulfil fill:#f1ebf5,stroke:#2b6e46,color:#17201a
+  classDef engage fill:#ffffff,stroke:#2b6e46,color:#17201a,stroke-dasharray:4 3
+
+  cssClass "sara,nut1,chef1" people
+  cssClass "ai1,plan1,meal1,meal2" health
+  cssClass "order1,pay1,sub1" commerce
+  cssClass "del1" fulfil
+  cssClass "note1" engage
