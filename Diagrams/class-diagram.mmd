@@ -1,0 +1,225 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryBorderColor":"#2b6e46","primaryTextColor":"#17201a","lineColor":"#46554a","secondaryColor":"#eef3ec","tertiaryColor":"#ffffff","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"},"class":{"hideEmptyMembersBox":true}}}%%
+classDiagram
+  direction TB
+  class Account {
+    <<abstract>>
+    #accountId : String
+    #name : String
+    #email : String
+    #password : String
+    #isActive : bool
+    +register() bool
+    +login(email, password) bool
+    +logout() void
+    +updateProfile() void
+  }
+  class User {
+    -points : int
+    -level : int
+    -streakDays : int
+    -mealOption : String
+    +calculateBMI() float
+    +enterHealthData(profile: HealthProfile) void
+    +subscribe(type: SubscriptionType) Subscription
+    +orderMeal(meals: List~Meal~) MealOrder
+    +bookConsultation(n: Nutritionist) ConsultationSession
+    +buyBundle(b: CoachBundle) void
+    +redeemReward(r: Reward) bool
+  }
+  class Staff {
+    <<abstract>>
+    #salary : double
+    #specialization : String
+    +viewUserData(u: User) HealthProfile
+  }
+  class Nutritionist {
+    -licenseNumber : String
+    +validatePlan(p: Plan) bool
+    +giveConsultation(s: ConsultationSession) void
+  }
+  class Coach {
+    -certification : String
+    +validateExercisePlan(p: Plan) bool
+    +createBundle(name, price) CoachBundle
+  }
+  class Chef {
+    -isAvailable : bool
+    +acceptOrder(o: MealOrder) bool
+    +cookMeal(o: MealOrder) void
+  }
+  class Admin {
+    -role : String
+    +updateWebsite() void
+    +activateUser(u: User) void
+    +deactivateUser(u: User) void
+    +rewardUser(u: User, r: Reward) void
+    +viewSalaries() List~Staff~
+  }
+  class HealthProfile {
+    -gender : String
+    -age : int
+    -heightCm : float
+    -weightKg : float
+    -targetWeight : float
+    -goal : GoalType
+    -activityLevel : ActivityLevel
+    -chronicIllness : String
+    -allergies : List~String~
+    -dietRestrictions : List~String~
+    -budget : double
+    -sleepingHours : float
+    +calculateBMI() float
+    +getBMICategory() BMICategory
+    +update() void
+  }
+  class AIModel {
+    -modelVersion : String
+    +analyze(p: HealthProfile) void
+    +generatePlan(p: HealthProfile, type: PlanType) Plan
+    +suggestMealsToBuy(p: Plan) List~Meal~
+  }
+  class Plan {
+    -planId : String
+    -type : PlanType
+    -startDate : Date
+    -endDate : Date
+    -dailyCalories : int
+    -isApproved : bool
+    +approve() void
+    +reject(reason) void
+    +getDetails() String
+  }
+  class Meal {
+    -mealId : String
+    -name : String
+    -calories : int
+    -recipe : String
+    -price : double
+    +getNutritionInfo() String
+    +getRecipe() String
+  }
+  class MealOrder {
+    -orderId : String
+    -orderDate : Date
+    -totalPrice : double
+    -status : String
+    +placeOrder() void
+    +cancelOrder() void
+    +trackOrder() String
+  }
+  class ConsultationSession {
+    -sessionId : String
+    -dateTime : DateTime
+    -fee : double
+    -notes : String
+    +schedule() void
+    +cancel() void
+  }
+  class CoachBundle {
+    -bundleId : String
+    -name : String
+    -sessions : int
+    -price : double
+    +getDetails() String
+  }
+  class Subscription {
+    -subscriptionId : String
+    -type : SubscriptionType
+    -price : double
+    -startDate : Date
+    -endDate : Date
+    -isActive : bool
+    +activate() void
+    +renew() void
+    +deactivate() void
+    +isExpired() bool
+  }
+  class Payment {
+    -paymentId : String
+    -amount : double
+    -method : String
+    -date : Date
+    -status : String
+    +validate() bool
+    +process() bool
+    +refund() void
+  }
+  class Reward {
+    -rewardId : String
+    -description : String
+    -pointsRequired : int
+    -isRedeemed : bool
+    +redeem() bool
+  }
+  class Notification {
+    -notificationId : String
+    -type : String
+    -message : String
+    -sendDate : DateTime
+    -isRead : bool
+    +send() void
+    +markAsRead() void
+  }
+  Account <|-- User
+  Account <|-- Staff
+  Account <|-- Admin
+  Staff <|-- Nutritionist
+  Staff <|-- Coach
+  Staff <|-- Chef
+  User "1" *-- "1" HealthProfile : has
+  User "1" *-- "0..*" Notification : receives
+  Coach "1" *-- "0..*" CoachBundle : offers
+  Plan "0..*" o-- "1..*" Meal : includes
+  MealOrder "0..*" o-- "1..*" Meal : contains
+  AIModel "1" --> "0..*" Plan : generates
+  User "1" --> "0..*" Plan : follows
+  Nutritionist "0..1" --> "0..*" Plan : validates
+  Coach "0..1" --> "0..*" Plan : validates exercise
+  User "1" --> "0..*" MealOrder : places
+  Chef "0..1" --> "0..*" MealOrder : cooks
+  User "1" --> "0..*" ConsultationSession : books
+  Nutritionist "1" --> "0..*" ConsultationSession : provides
+  User "0..*" --> "0..*" CoachBundle : buys
+  User "1" --> "0..1" Subscription : has
+  User "1" --> "0..*" Payment : makes
+  Subscription "1" --> "1..*" Payment : paid by
+  MealOrder "1" --> "1" Payment : paid by
+  User "1" --> "0..*" Reward : earns
+  Admin "1" --> "0..*" Reward : grants
+  Admin "1" --> "0..*" Account : manages
+  AIModel ..> HealthProfile : reads
+
+%% ---------- Enumerations ----------
+  class BMICategory {
+    <<enumeration>>
+    UNDERWEIGHT
+    HEALTHY
+    OVERWEIGHT
+    OBESE
+  }
+  class GoalType {
+    <<enumeration>>
+    LOSE_WEIGHT
+    MAINTAIN
+    GAIN_WEIGHT
+    BUILD_MUSCLE
+  }
+  class ActivityLevel {
+    <<enumeration>>
+    LOW
+    MODERATE
+    HIGH
+  }
+  class PlanType {
+    <<enumeration>>
+    MEAL
+    DIET
+    EXERCISE
+  }
+  class SubscriptionType {
+    <<enumeration>>
+    DIET
+    RECIPES
+    COACH_SERVICE
+  }
+  

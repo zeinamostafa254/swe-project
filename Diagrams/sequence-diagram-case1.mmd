@@ -1,0 +1,80 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3efe5","primaryBorderColor":"#2b6e46","primaryTextColor":"#17201a","lineColor":"#46554a","actorBkg":"#e3efe5","actorBorder":"#2b6e46","actorTextColor":"#17201a","signalColor":"#17201a","signalTextColor":"#17201a","noteBkgColor":"#fff6dc","noteBorderColor":"#c9a227","noteTextColor":"#17201a","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#46554a","labelTextColor":"#17201a","loopTextColor":"#17201a","activationBkgColor":"#ffffff","activationBorderColor":"#2b6e46","sequenceNumberColor":"#ffffff","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+sequenceDiagram
+  autonumber
+  actor U as sara : User
+  participant HP as profile : HealthProfile
+  participant AI as ai : AIModel
+  participant P as dietPlan, mealPlan : Plan
+  actor N as drMona : Nutritionist
+  participant MO as order : MealOrder
+  participant PAY as pay : Payment
+  participant PS as Payment Service
+  actor C as chefKarim : Chef
+  actor A as adminOmar : Admin
+  participant R as reward : Reward
+  participant NT as note : Notification
+  participant S as sub : Subscription
+
+  rect rgba(43, 110, 70, 0.08)
+  Note over U,N: Part 1. Generate the AI diet plan and meal plan
+  U->>HP: enterHealthData(Female, 24, 165 cm, 72 kg, target 65 kg, LOSE_WEIGHT, MODERATE, peanuts)
+  HP->>HP: calculateBMI()
+  HP-->>U: BMI 26.4, OVERWEIGHT
+  U->>AI: request diet plan and meal plan
+  AI->>HP: analyze(profile)
+  HP-->>AI: goal, allergies, budget, activity level
+  AI->>AI: daily target 1600 kcal (about 650 kcal deficit)
+  AI->>P: generatePlan(profile, DIET)
+  AI->>P: generatePlan(profile, MEAL)
+  AI->>N: send both plans for validation
+  N->>HP: viewUserData(sara)
+  N->>P: validatePlan(dietPlan), validatePlan(mealPlan)
+  alt plans are safe for Sara
+    P->>P: approve(), isApproved = true
+    P-->>U: plans ready
+  else plans need changes
+    P->>P: reject(reason)
+    P->>AI: regenerate using the nutritionist's notes
+  end
+  end
+
+  rect rgba(181, 101, 29, 0.08)
+  Note over U,C: Part 2. Order the meals and get them delivered
+  U->>AI: suggestMealsToBuy(mealPlan)
+  AI-->>U: Oat and Berry Bowl, Grilled Chicken Quinoa
+  U->>MO: orderMeal([oatBowl, chickenBowl])
+  MO->>PAY: create payment, amount 270 EGP
+  PAY->>PS: validate() card data
+  alt card is valid
+    PS-->>PAY: approved
+    PAY->>PAY: process(), status = COMPLETED
+    PAY-->>MO: paid
+  else card is declined
+    PS-->>PAY: declined
+    PAY-->>U: payment failed, use another card
+  end
+  MO->>C: assign order
+  C->>MO: acceptOrder(order)
+  C->>C: cookMeal(order)
+  MO->>MO: status = OUT_FOR_DELIVERY
+  MO->>MO: status = DELIVERED
+  MO-->>U: meals delivered
+  end
+
+  rect rgba(70, 81, 168, 0.08)
+  Note over U,S: Part 3. Lose weight and get the reward
+  loop every day for 90 days
+    U->>P: follow the plan and log meals
+    U->>U: points and streakDays increase
+  end
+  U->>HP: update(weightKg = 65)
+  HP->>HP: calculateBMI()
+  HP-->>A: goal reached, BMI 23.9, HEALTHY
+  A->>R: rewardUser(sara, reward)
+  R->>NT: create notification
+  NT->>U: send() Goal reached, 1 free month earned
+  U->>R: redeemReward(reward)
+  R->>R: points 1500 ≥ 1000, redeem(), isRedeemed = true
+  R->>S: renew(), endDate + 1 month
+  S-->>U: subscription extended to 2027-01-01
+  end
