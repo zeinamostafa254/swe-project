@@ -1,0 +1,100 @@
+---
+title: Sequence - Earn Gamification Rewards and Join Challenges
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, Helvetica, sans-serif
+    primaryColor: "#ffffff"
+    primaryTextColor: "#000000"
+    primaryBorderColor: "#333333"
+    lineColor: "#333333"
+    actorBkg: "#ffffff"
+    actorBorder: "#333333"
+    actorTextColor: "#000000"
+    actorLineColor: "#333333"
+    signalColor: "#333333"
+    signalTextColor: "#000000"
+    noteBkgColor: "#ffffff"
+    noteBorderColor: "#333333"
+    noteTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#333333"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+---
+sequenceDiagram
+  autonumber
+  actor U as Registered User (Sara)
+  participant App as NutriQuest App
+  participant CP as ChallengeParticipation
+  participant Ch as Challenge
+  participant Adm as Admin
+  participant R as Reward
+  participant N as Notification
+  participant S as Subscription
+
+  rect rgb(245, 245, 245)
+    Note over U,Ch: Phase 1 - Join a challenge
+    U->>App: openChallenges()
+    App->>Ch: getAvailableChallenges()
+    Ch-->>App: list of active challenges
+    App-->>U: show challenges
+    U->>App: joinChallenge(streak30)
+    App->>CP: create(user, challenge)
+    alt already joined or challenge closed
+      CP-->>App: rejected
+      App-->>U: show error message
+    else joined
+      CP-->>App: status = IN_PROGRESS
+      App->>N: send(MOTIVATION, "Challenge started")
+      App-->>U: confirmation
+    end
+  end
+
+  rect rgb(245, 245, 245)
+    Note over U,CP: Phase 2 - Earn points (include: Log Meals & Water)
+    loop each day of the challenge
+      U->>App: logMealsAndWater()
+      App->>App: user.points += dailyPoints
+      App->>CP: updateProgress(+1 day)
+      alt daily goal met
+        App->>App: user.streakDays += 1
+      else goal missed
+        App->>App: user.streakDays = 0
+      end
+      opt points reach next level threshold
+        App->>App: user.level += 1
+      end
+    end
+  end
+
+  rect rgb(245, 245, 245)
+    Note over U,N: Phase 3 - Complete challenge and receive reward
+    CP->>CP: progressDays == targetDays
+    CP->>App: markCompleted()
+    App->>Ch: getBonusPoints()
+    Ch-->>App: bonusPoints
+    App->>App: user.points += bonusPoints
+    App->>Adm: notifyGoalReached(user, challenge)
+    Adm->>R: rewardUser(user, reward)
+    R-->>Adm: reward created, isRedeemed = false
+    Adm-->>App: reward granted
+    App->>N: send(MOTIVATION, "You earned a reward")
+    N-->>U: push notification
+  end
+
+  rect rgb(245, 245, 245)
+    Note over U,S: Phase 4 - Redeem reward
+    U->>App: redeemReward(reward)
+    App->>R: check pointsRequired and isRedeemed
+    alt points >= pointsRequired and not redeemed
+      App->>R: redeem()
+      R-->>App: isRedeemed = true
+      App->>S: renew() extends endDate
+      S-->>App: new endDate
+      App-->>U: reward applied
+    else not enough points or already used
+      R-->>App: false
+      App-->>U: show error message
+    end
+  end
