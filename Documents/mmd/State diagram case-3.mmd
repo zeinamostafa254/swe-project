@@ -1,0 +1,45 @@
+---
+title: Nested states - Challenge Participation and Reward
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, Helvetica, sans-serif
+    primaryColor: "#ffffff"
+    primaryTextColor: "#000000"
+    primaryBorderColor: "#333333"
+    lineColor: "#333333"
+    secondaryColor: "#ffffff"
+    tertiaryColor: "#ffffff"
+    noteBkgColor: "#ffffff"
+    noteBorderColor: "#333333"
+    noteTextColor: "#000000"
+---
+stateDiagram-v2
+  direction LR
+
+  [*] --> NotJoined
+
+  NotJoined --> Active : joinChallenge / create participation [challenge open, not joined]
+
+  state Active {
+    direction TB
+    [*] --> Joined
+    Joined --> InProgress : first daily log
+    InProgress --> InProgress : daily log / add points, update streak
+    InProgress --> Paused : streak broken
+    Paused --> InProgress : resume
+  }
+
+  Active --> Left : leave
+  Active --> Expired : end date passed
+  Active --> Completed : daily log / add bonusPoints [progressDays = targetDays]
+
+  Completed --> RewardGranted : admin rewardUser / create reward
+  RewardGranted --> RewardGranted : redeemReward / reject [points < pointsRequired]
+  RewardGranted --> RewardRedeemed : redeemReward / redeem, extend endDate [points >= pointsRequired]
+  RewardGranted --> RewardCancelled : admin revokes
+
+  Left --> [*]
+  Expired --> [*]
+  RewardRedeemed --> [*]
+  RewardCancelled --> [*]
