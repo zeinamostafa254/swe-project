@@ -1,0 +1,44 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryBorderColor":"#2b6e46","primaryTextColor":"#222222","lineColor":"#46554a","fontSize":"13px","clusterBkg":"#f4f4f4","clusterBorder":"#2b6e46","noteBkgColor":"#eef3ee","noteBorderColor":"#8a948d","labelBackground":"#eef3ee","edgeLabelBackground":"#eef3ee"}}}%%
+stateDiagram-v2
+    direction TB
+
+    [*] --> ProfileCreated : user enters health data (enterHealthData)
+    ProfileCreated --> PlanPreparation : request plans
+
+    state PlanPreparation {
+        [*] --> Generating
+        Generating --> PendingValidation : generatePlan(), send plans
+        PendingValidation --> PlansApproved : approve() [plans safe]
+        PendingValidation --> Generating : reject(reason), regenerate
+    }
+
+    PlanPreparation --> PlansReady : plans ready
+    PlansReady --> OrderingMeals : orderMeal()
+
+    state OrderingMeals {
+        [*] --> PaymentPending
+        PaymentPending --> PaymentApproved : validate() [card valid]
+        PaymentPending --> PaymentDeclined : validate() [card declined]
+        PaymentDeclined --> PaymentPending : use another card
+    }
+
+    OrderingMeals --> Preparing : process(), payment COMPLETED, assign order
+    OrderingMeals --> Dropped : user gives up (card declined)
+
+    Preparing --> OutForDelivery : Chef.acceptOrder() [true], Chef.cookMeal()
+    Preparing --> Dropped : Chef.acceptOrder() [false], chef rejects
+    OutForDelivery --> Delivered : status = DELIVERED
+    Delivered --> FollowingPlan : follow plan, log meals
+    FollowingPlan --> FollowingPlan : every day [day < 90]
+    FollowingPlan --> GoalReached : update(weightKg), calculateBMI() [goal reached]
+    GoalReached --> RewardGranted : Admin.rewardUser(), Notification.send()
+    RewardGranted --> RewardRedeemed : redeemReward() [points >= 1000]
+    RewardRedeemed --> [*] : Subscription.renew()
+    Dropped --> [*]
+
+    classDef start fill:#e8f0e8,stroke:#2b6e46,stroke-width:1.5px
+    classDef good fill:#d5e6d8,stroke:#2b6e46,stroke-width:2.5px
+    classDef bad fill:#fbe3e3,stroke:#c0392b,stroke-width:2.5px
+    class ProfileCreated,PlansReady,Preparing,OutForDelivery,Delivered,FollowingPlan,RewardGranted start
+    class PlansApproved,PaymentApproved,GoalReached,RewardRedeemed good
+    class PaymentDeclined,Dropped bad
