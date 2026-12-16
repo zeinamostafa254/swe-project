@@ -1,0 +1,122 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffffff","primaryBorderColor":"#2b6e46","primaryTextColor":"#17201a","lineColor":"#46554a","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"},"class":{"hideEmptyMembersBox":true}}}%%
+%% Object diagram: Sara's weight loss use case, snapshot on day 90
+%% Mermaid has no object diagram type, so objects are drawn as classDiagram boxes
+%% labelled objectName : ClassName. Links are plain lines with no multiplicities.
+classDiagram
+  direction LR
+  class drMona["drMona : Nutritionist"] {
+    name = 'Dr. Mona Adel'
+    specialization = 'Weight loss'
+    licenseNumber = 'NUT-5531'
+  }
+  class dietPlan["dietPlan : Plan"] {
+    planId = 'P-201'
+    type = DIET
+    startDate = 2026-09-01
+    endDate = 2026-11-30
+    dailyCalories = 1600
+    isApproved = true
+  }
+  class ai["ai : AIModel"] {
+    modelVersion = 'v2.1'
+  }
+  class mealPlan["mealPlan : Plan"] {
+    planId = 'P-202'
+    type = MEAL
+    startDate = 2026-09-01
+    endDate = 2026-11-30
+    dailyCalories = 1600
+    isApproved = true
+  }
+  class oatBowl["oatBowl : Meal"] {
+    mealId = 'M-11'
+    name = 'Oat & Berry Bowl'
+    calories = 350
+    price = 90.0
+  }
+  class chickenBowl["chickenBowl : Meal"] {
+    mealId = 'M-27'
+    name = 'Grilled Chicken Quinoa'
+    calories = 520
+    price = 180.0
+  }
+  class profile["profile : HealthProfile"] {
+    gender = 'Female'
+    age = 24
+    heightCm = 165
+    weightKg = 65.0
+    targetWeight = 65.0
+    goal = LOSE_WEIGHT
+    activityLevel = MODERATE
+    allergies = ['peanuts']
+    budget = 3000.0
+    sleepingHours = 7.0
+  }
+  class sara["sara : User"] {
+    accountId = 'U-1024'
+    name = 'Sara Ahmed'
+    isActive = true
+    points = 1500
+    level = 3
+    streakDays = 90
+    mealOption = 'BUY_MEAL'
+  }
+  class order["order : MealOrder"] {
+    orderId = 'O-7781'
+    orderDate = 2026-09-02
+    totalPrice = 270.0
+    status = 'DELIVERED'
+  }
+  class chefKarim["chefKarim : Chef"] {
+    name = 'Karim Nabil'
+    isAvailable = true
+  }
+  class pay["pay : Payment"] {
+    paymentId = 'PAY-3390'
+    amount = 270.0
+    method = 'CREDIT_CARD'
+    status = 'COMPLETED'
+  }
+  class sub["sub : Subscription"] {
+    subscriptionId = 'S-550'
+    type = DIET
+    price = 400.0
+    endDate = 2027-01-01
+    isActive = true
+  }
+  class reward["reward : Reward"] {
+    rewardId = 'R-88'
+    description = '1 free month of Diet plan'
+    pointsRequired = 1000
+    isRedeemed = true
+  }
+  class adminOmar["adminOmar : Admin"] {
+    name = 'Omar Hassan'
+    role = 'Rewards manager'
+  }
+  class notification["notification : Notification"] {
+    notificationId = 'N-904'
+    type = 'REWARD'
+    message = 'Goal reached! Reward earned'
+    isRead = true
+  }
+
+  sara -- profile : has
+  sara -- dietPlan : follows
+  sara -- mealPlan : follows
+  ai -- dietPlan : generates
+  ai -- mealPlan : generates
+  drMona -- dietPlan : validates
+  drMona -- mealPlan : validates
+  mealPlan -- oatBowl : includes
+  mealPlan -- chickenBowl : includes
+  order -- oatBowl : contains
+  order -- chickenBowl : contains
+  sara -- order : places
+  chefKarim -- order : cooks
+  order -- pay : paid by
+  sara -- pay : makes
+  sara -- sub : has
+  sara -- reward : earns
+  adminOmar -- reward : grants
+  sara -- notification : receives
