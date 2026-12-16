@@ -1,0 +1,88 @@
+---
+title: Object diagram - Earn Gamification Rewards and Join Challenges
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial, Helvetica, sans-serif
+    primaryColor: "#ffffff"
+    primaryTextColor: "#000000"
+    primaryBorderColor: "#333333"
+    lineColor: "#333333"
+    secondaryColor: "#ffffff"
+    tertiaryColor: "#ffffff"
+---
+classDiagram
+  direction LR
+
+  class sara["sara : User"] {
+    accountId = U-101
+    name = Sara
+    points = 1500
+    level = 3
+    streakDays = 30
+  }
+  class saraProfile["saraProfile : HealthProfile"] {
+    goal = LOSE_WEIGHT
+    targetWeight = 60
+    weight = 65
+    bmiCategory = HEALTHY
+  }
+  class mealPlan["mealPlan1 : Plan"] {
+    type = MEAL
+    isApproved = true
+  }
+  class nutri["nutri1 : Nutritionist"] {
+    name = Dr. Omar
+    licenseNumber = NUT-5521
+  }
+  class cpA["partA : ChallengeParticipation"] {
+    status = COMPLETED
+    progressDays = 30
+    joinedOn = 2026-11-01
+  }
+  class cpB["partB : ChallengeParticipation"] {
+    status = IN_PROGRESS
+    progressDays = 4
+    joinedOn = 2026-11-28
+  }
+  class chA["streak30 : Challenge"] {
+    title = 30-Day Healthy Streak
+    targetDays = 30
+    bonusPoints = 500
+  }
+  class chB["water7 : Challenge"] {
+    title = 7-Day Water Challenge
+    targetDays = 7
+    bonusPoints = 100
+  }
+  class admin["admin1 : Admin"] {
+    name = Mona
+    role = Rewards Manager
+  }
+  class reward["reward1 : Reward"] {
+    rewardId = R-001
+    description = 1 free month of Diet subscription
+    pointsRequired = 1000
+    isRedeemed = false
+  }
+  class notif["notif1 : Notification"] {
+    type = MOTIVATION
+    message = You earned a new reward
+  }
+  class sub["sub1 : Subscription"] {
+    type = DIET
+    endDate = 2026-12-31
+  }
+
+  sara *-- saraProfile : owns
+  sara --> mealPlan : follows
+  nutri --> mealPlan : validated
+  sara --> cpA : joins
+  sara --> cpB : joins
+  cpA --> chA : instanceOf
+  cpB --> chB : instanceOf
+  admin --> reward : grants
+  sara --> reward : earns
+  sara *-- notif : receives
+  sara --> sub : has
+  reward ..> sub : extends endDate on redeem
