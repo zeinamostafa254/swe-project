@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="nutriva-logo.png" alt="Nutriva logo" width="260">
+  <img src="Documents/nutriva-logo.png" alt="Nutriva logo" width="260">
 </p>
 
 <h1 align="center">Nutriva</h1>
@@ -55,7 +55,8 @@ Nutriva is an AI-driven web platform that turns healthy eating into a game. It h
 ├── Documents/
 │   ├── mmd/
 │   ├── Functional_NonFunctional_Requirements
-│   └── class-diagram-explanation.pdf
+│   ├── class-diagram-explanation.pdf
+│   └── nutriva-logo.png
 │
 ├── UML Diagrams/
 │   ├── UML mmd/
