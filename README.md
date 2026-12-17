@@ -4,7 +4,7 @@
 
 <h1 align="center">Nutriva</h1>
 <p align="center"><b>Gamification of Nutrition &amp; Healthy Eating</b><br>
-CSE334s Software Engineering, Spring 2026, Topic 2</p>
+CSE334s Software Engineering, Fall 2026, Topic 2</p>
 
 ---
 
